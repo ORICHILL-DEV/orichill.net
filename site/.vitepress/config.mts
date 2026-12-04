@@ -2,6 +2,7 @@ import { defineConfig } from 'vitepress'
 import footnote from 'markdown-it-footnote'
 import sidebar from './sidebar'
 import { withIcon as i } from './icons'
+import { seasonScript } from './season'
 
 const SITE = 'https://www.orichill.net'
 
@@ -16,6 +17,8 @@ export default defineConfig({
   sitemap: { hostname: SITE },
   head: [
     ['link', { rel: 'icon', type: 'image/png', href: '/img/logo.png' }],
+    // сезонная тема (Хэллоуин, Новый год) ставится до отрисовки, см. season.ts
+    ['script', {}, seasonScript],
     ['meta', { name: 'theme-color', content: '#6000d4' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'ORICHILL' }],

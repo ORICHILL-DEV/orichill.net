@@ -1,0 +1,93 @@
+/* =========================================================
+   ORICHILL · сезонные темы: Новый год и Хэллоуин
+   html[data-season] ставит скрипт в <head> (см. .vitepress/season.ts).
+   Меняются логотип, акцентный цвет, переливание названия и фон
+   первого экрана. Всё остальное остаётся как в обычной теме.
+   ========================================================= */
+
+/* ---------- логотип ---------- */
+html[data-season='newyear'] :is(.VPNavBarTitle .logo, .oh__logo) { content: url('/img/logo-newyear.png'); }
+html[data-season='halloween'] :is(.VPNavBarTitle .logo, .oh__logo) { content: url('/img/logo-halloween.png'); }
+
+/* ---------- Новый год: иней и снег ---------- */
+html[data-season='newyear'] {
+  --oc-signal: #9fe3ff;
+  --oc-brand-light: linear-gradient(90deg,
+    #86c8ff 0%, #cfeaff 12.5%, #ffffff 25%, #cfeaff 37.5%, #86c8ff 50%,
+    #cfeaff 62.5%, #ffffff 75%, #cfeaff 87.5%, #86c8ff 100%);
+  --oc-brand-dark: linear-gradient(90deg,
+    #2f5fd8 0%, #4f8df0 12.5%, #8a3cf0 25%, #4f8df0 37.5%, #2f5fd8 50%,
+    #4f8df0 62.5%, #8a3cf0 75%, #4f8df0 87.5%, #2f5fd8 100%);
+}
+html[data-season='newyear'] .oh::before {
+  background:
+    radial-gradient(900px 480px at 50% 38%, rgba(70, 120, 255, 0.24), transparent 70%),
+    radial-gradient(1200px 260px at 50% 100%, rgba(200, 230, 255, 0.08), transparent 70%),
+    linear-gradient(180deg, rgba(7, 6, 13, 0.75) 0%, rgba(7, 6, 13, 0.55) 40%, rgba(7, 6, 13, 0.9) 82%, var(--vp-c-bg) 100%);
+}
+html[data-season='newyear'] .oh__aura {
+  background:
+    radial-gradient(closest-side at 40% 44%, rgba(150, 220, 255, 0.45), transparent 72%),
+    radial-gradient(closest-side at 62% 58%, rgba(120, 90, 255, 0.5), transparent 74%);
+}
+html[data-season='newyear'] .oh__logo { filter: drop-shadow(0 10px 30px rgba(90, 150, 255, 0.55)); }
+html[data-season='newyear'] .oh__title-text { filter: drop-shadow(0 6px 30px rgba(90, 150, 255, 0.4)); }
+
+/* гирлянда под шапкой: два ряда огоньков мерцают по очереди */
+html[data-season='newyear'] .VPNav::before,
+html[data-season='newyear'] .VPNav::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 6px;
+  pointer-events: none;
+  background-repeat: repeat-x;
+  background-size: 56px 6px;
+  animation: oc-garland 4.8s ease-in-out infinite alternate;
+}
+html[data-season='newyear'] .VPNav::before {
+  background-image:
+    radial-gradient(circle at 14px 3px, rgba(255, 214, 120, 0.95) 0 1.6px, rgba(255, 190, 90, 0.25) 2.2px, transparent 3.2px),
+    radial-gradient(circle at 42px 3px, rgba(140, 220, 255, 0.95) 0 1.6px, rgba(120, 200, 255, 0.25) 2.2px, transparent 3.2px);
+}
+html[data-season='newyear'] .VPNav::after {
+  background-image:
+    radial-gradient(circle at 0 3px, rgba(200, 160, 255, 0.95) 0 1.6px, rgba(180, 130, 255, 0.25) 2.2px, transparent 3.2px),
+    radial-gradient(circle at 28px 3px, rgba(255, 140, 170, 0.9) 0 1.6px, rgba(255, 120, 150, 0.25) 2.2px, transparent 3.2px);
+  animation-delay: -2.4s;
+}
+@keyframes oc-garland { from { opacity: 0.35; } to { opacity: 0.95; } }
+html[data-season='newyear'].oc-nav-clear .VPNav::before,
+html[data-season='newyear'].oc-nav-clear .VPNav::after { bottom: auto; top: calc(var(--vp-nav-height) - 3px); }
+
+/* ---------- Хэллоуин: тыквенный свет и искры ---------- */
+html[data-season='halloween'] {
+  --oc-signal: #ffa24a;
+  --oc-brand-light: linear-gradient(90deg,
+    #ff8a2a 0%, #ffc078 12.5%, #fff0dc 25%, #ffc078 37.5%, #ff8a2a 50%,
+    #ffc078 62.5%, #fff0dc 75%, #ffc078 87.5%, #ff8a2a 100%);
+  --oc-brand-dark: linear-gradient(90deg,
+    #c2410c 0%, #ea7a1a 12.5%, #7a1fd0 25%, #ea7a1a 37.5%, #c2410c 50%,
+    #ea7a1a 62.5%, #7a1fd0 75%, #ea7a1a 87.5%, #c2410c 100%);
+}
+html[data-season='halloween'] .oh::before {
+  background:
+    radial-gradient(900px 480px at 50% 38%, rgba(96, 0, 212, 0.26), transparent 70%),
+    radial-gradient(1100px 320px at 50% 100%, rgba(255, 110, 20, 0.16), transparent 70%),
+    linear-gradient(180deg, rgba(7, 6, 13, 0.78) 0%, rgba(7, 6, 13, 0.58) 40%, rgba(7, 6, 13, 0.9) 82%, var(--vp-c-bg) 100%);
+}
+html[data-season='halloween'] .oh__aura {
+  background:
+    radial-gradient(closest-side at 40% 44%, rgba(255, 140, 40, 0.42), transparent 72%),
+    radial-gradient(closest-side at 62% 58%, rgba(150, 40, 255, 0.5), transparent 74%);
+}
+html[data-season='halloween'] .oh__logo { filter: drop-shadow(0 10px 30px rgba(255, 110, 20, 0.45)); }
+html[data-season='halloween'] .oh__title-text { filter: drop-shadow(0 6px 30px rgba(255, 110, 20, 0.35)); }
+html[data-season='halloween'] .oh__ip-label { color: #2a1204; }
+html[data-season='halloween'] .VPNavBarMenuLink::after { background: linear-gradient(90deg, var(--vp-c-brand-1), #ff9a3c); }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-season] .VPNav::before, html[data-season] .VPNav::after { animation: none; opacity: 0.7; }
+}
