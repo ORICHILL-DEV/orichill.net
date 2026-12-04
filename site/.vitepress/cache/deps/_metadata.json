@@ -1,0 +1,64 @@
+{
+  "hash": "fc95ca7c",
+  "configHash": "7d4fb105",
+  "lockfileHash": "9a6ec742",
+  "browserHash": "7fdefea9",
+  "optimized": {
+    "vue": {
+      "src": "../../../../node_modules/vue/dist/vue.runtime.esm-bundler.js",
+      "file": "vue.js",
+      "fileHash": "23658f4f",
+      "needsInterop": false
+    },
+    "vitepress > @vue/devtools-api": {
+      "src": "../../../../node_modules/@vue/devtools-api/dist/index.js",
+      "file": "vitepress___@vue_devtools-api.js",
+      "fileHash": "6890f106",
+      "needsInterop": false
+    },
+    "vitepress > @vueuse/core": {
+      "src": "../../../../node_modules/@vueuse/core/index.mjs",
+      "file": "vitepress___@vueuse_core.js",
+      "fileHash": "b923bead",
+      "needsInterop": false
+    },
+    "vitepress > @vueuse/integrations/useFocusTrap": {
+      "src": "../../../../node_modules/@vueuse/integrations/useFocusTrap.mjs",
+      "file": "vitepress___@vueuse_integrations_useFocusTrap.js",
+      "fileHash": "100c8f42",
+      "needsInterop": false
+    },
+    "vitepress > mark.js/src/vanilla.js": {
+      "src": "../../../../node_modules/mark.js/src/vanilla.js",
+      "file": "vitepress___mark__js_src_vanilla__js.js",
+      "fileHash": "7c431f8a",
+      "needsInterop": false
+    },
+    "vitepress > minisearch": {
+      "src": "../../../../node_modules/minisearch/dist/es/index.js",
+      "file": "vitepress___minisearch.js",
+      "fileHash": "dd31a69f",
+      "needsInterop": false
+    },
+    "medium-zoom": {
+      "src": "../../../../node_modules/medium-zoom/dist/medium-zoom.esm.js",
+      "file": "medium-zoom.js",
+      "fileHash": "12ab14ec",
+      "needsInterop": false
+    },
+    "lucide-static": {
+      "src": "../../../../node_modules/lucide-static/dist/esm/lucide-static.mjs",
+      "file": "lucide-static.js",
+      "fileHash": "9a62426f",
+      "needsInterop": false
+    }
+  },
+  "chunks": {
+    "chunk-PPLBJZOJ": {
+      "file": "chunk-PPLBJZOJ.js"
+    },
+    "chunk-G7FISRJ5": {
+      "file": "chunk-G7FISRJ5.js"
+    }
+  }
+}

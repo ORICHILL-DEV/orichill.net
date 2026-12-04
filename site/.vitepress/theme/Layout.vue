@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import DefaultTheme from 'vitepress/theme'
-import { useRoute, useRouter } from 'vitepress'
+import { useData, useRoute, useRouter } from 'vitepress'
 import { nextTick, onMounted, watch } from 'vue'
 import mediumZoom, { type Zoom } from 'medium-zoom'
 import FrameModal from './components/FrameModal.vue'
@@ -8,9 +8,14 @@ import Toaster from './components/Toaster.vue'
 import { markCopyable } from './lib/toast'
 import { isStorePath, openStore } from './lib/frames'
 import { bindReveal, revealPage } from './lib/motion'
+import { setProtected } from './lib/protect'
 
 const route = useRoute()
 const router = useRouter()
+const { frontmatter } = useData()
+
+// Страницы с protect: true (правила) защищены от копирования строже остальных
+const syncProtect = () => setProtected(!!frontmatter.value.protect)
 
 // Переход на /store из меню и ссылок открывает магазин окном поверх текущей страницы.
 // Прямой заход по адресу www.orichill.net/store показывает магазин встроенным в страницу.
@@ -35,6 +40,7 @@ function syncNav() {
 
 onMounted(() => {
   syncNav()
+  syncProtect()
   window.addEventListener('scroll', syncNav, { passive: true })
   bindZoom()
   bindReveal()
@@ -45,6 +51,7 @@ watch(
   async () => {
     await nextTick()
     syncNav()
+    syncProtect()
     revealPage()
     bindZoom()
     bindReveal()

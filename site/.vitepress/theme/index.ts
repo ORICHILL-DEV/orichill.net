@@ -8,6 +8,7 @@ import { installFrameLinks } from './lib/frames'
 import { installMotion } from './lib/motion'
 import { installToasts } from './lib/toast'
 import { installSearchPanel } from './lib/search-panel'
+import { installProtection } from './lib/protect'
 
 import '@fontsource-variable/unbounded'
 import '@fontsource-variable/jetbrains-mono'
@@ -33,6 +34,7 @@ export default {
       installMotion()
       installToasts()
       installSearchPanel()
+      installProtection()
     }
   },
 } satisfies Theme
