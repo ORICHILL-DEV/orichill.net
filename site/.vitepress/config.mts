@@ -19,6 +19,7 @@ export default defineConfig({
     ['link', { rel: 'icon', type: 'image/png', href: '/img/logo.png' }],
     // сезонная тема (Хэллоуин, Новый год) ставится до отрисовки, см. season.ts
     ['script', {}, seasonScript],
+    ['meta', { name: 'robots', content: 'noai, noimageai' }],
     ['meta', { name: 'theme-color', content: '#6000d4' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: 'ORICHILL' }],
