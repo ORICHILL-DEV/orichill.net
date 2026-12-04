@@ -116,7 +116,10 @@ onBeforeUnmount(() => stops.forEach((f) => f()))
           <a class="oc-btn oc-btn--brand" href="#start">Начать играть <span class="oc-btn__arrow">→</span></a>
           <button class="oc-btn oc-btn--ghost" type="button" @click="openMap">Карта мира</button>
         </div>
-        <p class="oh__ver">Java 1.21.11 – 26.3 · 14+</p>
+        <p class="oh__ver">
+          <span>Java 1.21.11 – 26.3</span><span>14+</span>
+          <span v-if="status.state === 'online'" class="oh__live"><i />{{ status.players }} {{ status.players === 1 ? 'игрок' : 'в игре' }}</span>
+        </p>
       </div>
     </div>
 

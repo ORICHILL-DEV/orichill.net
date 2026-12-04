@@ -1,5 +1,6 @@
 ---
 description: Общие правила сервера ORICHILL.
+protect: true
 ---
 
 # Общие правила

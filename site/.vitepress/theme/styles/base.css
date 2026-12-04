@@ -5,6 +5,34 @@
 
 ::selection { background: color-mix(in srgb, var(--vp-c-brand-1) 30%, transparent); }
 
+/* ---------- Текст не выделяется ----------
+   На всём сайте выделение выключено (оно выглядит неаккуратно), кроме полей ввода.
+   Копирование адресов и ссылок идёт через кнопки и клики, им выделение не нужно. */
+html {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+img, svg, a { -webkit-user-drag: none; user-drag: none; }
+input, textarea, select, [contenteditable=""], [contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+/* Защищённые страницы (правила): даже если выделение как-то появилось, его не видно,
+   а при печати вместо текста выводится напоминание. */
+html.oc-protected .vp-doc ::selection { background: transparent; color: inherit; }
+@media print {
+  html.oc-protected .VPContent, html.oc-protected .VPFooter { display: none !important; }
+  html.oc-protected body::before {
+    content: 'Правила ORICHILL доступны на www.orichill.net/wiki/main/rules';
+    display: block;
+    padding: 40px;
+    font: 16px/1.6 sans-serif;
+  }
+}
+
 /* Моно-подпись интерфейса: «// 01 — МИР» */
 .oc-kicker {
   display: inline-flex;

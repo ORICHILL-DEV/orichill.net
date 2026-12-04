@@ -1,26 +1,39 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import mediumZoom, { type Zoom } from 'medium-zoom'
 import { withBase } from 'vitepress'
 import { icon } from '../../icons'
 import { openMap } from '../lib/frames'
+import { copyWithToast } from '../lib/toast'
 import { scramble } from '../lib/scramble'
 import HomeHero from './home/HomeHero.vue'
 
 const ticker = ['Хардкор', 'PvE', 'RPG', 'Полу-RP', 'Сезоны', 'Температура', 'Жажда', 'Без координат', 'Случайный спавн', 'Навыки', 'Ранги', 'Голосовой чат']
 
+// Плитки «бенто»: size задаёт форму (big 2×2, wide 2×1, обычная 1×1), img — кадр с сервера фоном
 const features = [
-  { ic: icon('Skull'), title: 'Опасный мир', text: 'У мобов есть свой уровень: они бьют больнее и бегают быстрее. А фантомы стали дронами-камикадзе.', link: '/wiki/mechanics/' },
-  { ic: icon('Compass'), title: 'Без координат', text: 'Координаты в F3 отключены, спавн случайный. Ориентируйтесь по компасу и памяти.', link: '/wiki/mechanics/' },
-  { ic: icon('Swords'), title: 'Навыки и ранги', text: 'Прокачивайте навыки и статы персонажа. Ранги показывают стаж на сервере и дают бонусы.', link: '/wiki/mechanics/skills' },
-  { ic: icon('Snowflake'), title: 'Сезоны и температура', text: 'Смена времён года, температура тела и жажда. Одевайтесь по погоде и не забывайте пить.', link: '/wiki/mechanics/seasons-and-temperature' },
-  { ic: icon('Hammer'), title: 'Новые крафты и чары', text: 'Кастомные крафты, зачарования, пивоварня, новая готовка и мобы Эндер Мира.', link: '/wiki/mechanics/custom-crafts' },
-  { ic: icon('Mic'), title: 'Голос и эмоции', text: 'Голосовой чат по близости и эмоции. Общайтесь, объединяйтесь и стройте вместе.', link: '/wiki/mechanics/voice-chat' },
+  { ic: icon('Skull'), title: 'Опасный мир', text: 'У мобов есть свой уровень: они бьют больнее и бегают быстрее. А фантомы стали дронами-камикадзе.', link: '/wiki/mechanics/', size: 'big', img: '/img/home/end-spider.webp', tag: 'Мобы с уровнями' },
+  { ic: icon('Compass'), title: 'Без координат', text: 'Координаты в F3 отключены, спавн случайный. Ориентируйтесь по компасу и памяти.', link: '/wiki/mechanics/', size: 'wide', img: '/img/home/forest.webp', tag: 'X ???? Z ????' },
+  { ic: icon('Swords'), title: 'Навыки и ранги', text: 'Прокачивайте навыки и статы персонажа. Ранги показывают стаж и дают бонусы.', link: '/wiki/mechanics/skills' },
+  { ic: icon('Snowflake'), title: 'Сезоны и температура', text: 'Времена года, температура тела и жажда. Одевайтесь по погоде.', link: '/wiki/mechanics/seasons-and-temperature' },
+  { ic: icon('Hammer'), title: 'Новые крафты и чары', text: 'Кастомные крафты, зачарования, пивоварня, новая готовка и мобы Эндер Мира.', link: '/wiki/mechanics/custom-crafts', size: 'wide', img: '/img/home/end-5.webp' },
+  { ic: icon('Mic'), title: 'Голос и эмоции', text: 'Голосовой чат по близости и эмоции. Общайтесь, объединяйтесь и стройте вместе.', link: '/wiki/mechanics/voice-chat', size: 'wide' },
+]
+
+// Кадры с сервера для ленты под плитками
+const shots = [
+  { src: '/img/home/meadow.webp', alt: 'Луг на закате' },
+  { src: '/img/home/end-1.webp', alt: 'Мобы Эндер Мира' },
+  { src: '/img/home/forest.webp', alt: 'Лес в Обычном мире' },
+  { src: '/img/home/end-3.webp', alt: 'Эндер-охотник' },
+  { src: '/img/home/end-2.webp', alt: 'Стражи Энда' },
+  { src: '/img/home/end-4.webp', alt: 'Северное сияние в Энде' },
 ]
 
 const stats = [
   { value: '1.21.11–26.3', label: 'Версии Java Edition' },
   { value: '14+', label: 'Возраст игроков' },
-  { value: 'RTP', label: 'Случайная точка спавна' },
+  { value: 'RANDOM SPAWN', label: 'Каждый начинает в своей точке' },
   { value: 'F3 = ∅', label: 'Координаты отключены' },
 ]
 
@@ -44,6 +57,14 @@ const chapters = [
   { id: 'map', n: '04', name: 'Карта' },
   { id: 'link', n: '05', name: 'Связь' },
 ]
+const IP = 'mc.orichill.net'
+const copied = ref(false)
+async function copyIp() {
+  await copyWithToast(IP, 'IP-адрес скопирован', `${IP} · вставьте его в «Сетевая игра» → «Добавить сервер»`)
+  copied.value = true
+  setTimeout(() => (copied.value = false), 1800)
+}
+
 const active = ref('')
 const progress = ref(0)
 const steps$ = ref<HTMLElement>()
@@ -52,6 +73,16 @@ const isLocal = (href: string) => href.startsWith('/')
 const href = (h: string) => (isLocal(h) ? withBase(h) : h)
 
 let io: IntersectionObserver | undefined
+let zoom: Zoom | undefined
+
+// Мягкий свет на плитках следует за курсором: координаты в --px/--py той плитки, над которой мышь
+const onSpot = (e: PointerEvent) => {
+  const el = (e.target as Element | null)?.closest?.<HTMLElement>('[data-spot]')
+  if (!el) return
+  const r = el.getBoundingClientRect()
+  el.style.setProperty('--px', `${e.clientX - r.left}px`)
+  el.style.setProperty('--py', `${e.clientY - r.top}px`)
+}
 let dataIo: IntersectionObserver | undefined
 const onScroll = () => {
   const el = steps$.value
@@ -59,6 +90,7 @@ const onScroll = () => {
   const r = el.getBoundingClientRect()
   const p = (window.innerHeight * 0.65 - r.top) / r.height
   progress.value = Math.min(Math.max(p, 0), 1)
+  if (window.scrollY < window.innerHeight * 0.6) active.value = ''
 }
 
 onMounted(() => {
@@ -89,11 +121,15 @@ onMounted(() => {
   document.querySelectorAll<HTMLElement>('[data-scramble]').forEach((el) => dataIo!.observe(el))
   window.addEventListener('scroll', onScroll, { passive: true })
   onScroll()
+  if (matchMedia('(hover: hover)').matches) document.addEventListener('pointermove', onSpot, { passive: true })
+  zoom = mediumZoom('.oc-reel__shot img', { margin: 32, background: 'rgba(10, 6, 22, 0.9)' })
 })
 onBeforeUnmount(() => {
   io?.disconnect()
   dataIo?.disconnect()
   window.removeEventListener('scroll', onScroll)
+  document.removeEventListener('pointermove', onSpot)
+  zoom?.detach()
 })
 </script>
 
@@ -126,14 +162,41 @@ onBeforeUnmount(() => {
           <p class="oc-sub oc-reveal" style="--d: 2">Основа ванильная, но PvE стало заметно сложнее. Для тех, кому тесно в обычном Minecraft, и с удобными механиками в помощь.</p>
         </div>
       </header>
-      <div class="oc-features">
-        <a v-for="(f, i) in features" :key="f.title" class="oc-feature oc-reveal" :style="{ '--d': i % 3 }" :href="withBase(f.link)">
-          <span class="oc-feature__code">F-0{{ i + 1 }}</span>
-          <span class="oc-feature__ic" v-html="f.ic" />
-          <h3 class="oc-feature__title">{{ f.title }}</h3>
-          <p class="oc-feature__text">{{ f.text }}</p>
-          <span class="oc-feature__more">Подробнее <span aria-hidden="true">→</span></span>
+      <div class="oc-bento">
+        <a
+          v-for="(f, i) in features"
+          :key="f.title"
+          :class="['oc-tile', 'oc-reveal', f.size && `oc-tile--${f.size}`, { 'has-img': f.img }]"
+          :style="{ '--d': i % 3 }"
+          :href="withBase(f.link)"
+          data-spot
+        >
+          <span v-if="f.img" class="oc-tile__img" :style="{ backgroundImage: `url(${withBase(f.img)})` }" aria-hidden="true" />
+          <span class="oc-tile__top">
+            <span class="oc-tile__ic" v-html="f.ic" />
+            <span class="oc-tile__code">{{ f.tag ?? `F-0${i + 1}` }}</span>
+          </span>
+          <span class="oc-tile__body">
+            <h3 class="oc-tile__title">{{ f.title }}</h3>
+            <p class="oc-tile__text">{{ f.text }}</p>
+            <span class="oc-tile__more">Подробнее <span aria-hidden="true">→</span></span>
+          </span>
         </a>
+      </div>
+    </section>
+
+    <!-- лента кадров с сервера: медленно плывёт, на наведении останавливается, по клику открывается крупно -->
+    <section class="oc-reel" aria-label="Кадры с сервера">
+      <p class="oc-reel__label oc-reveal"><span class="oc-reel__rec" />Кадры с сервера</p>
+      <div class="oc-reel__viewport">
+        <div class="oc-reel__track">
+          <template v-for="k in 2" :key="k">
+            <figure v-for="(sh, j) in shots" :key="k + sh.src" class="oc-reel__shot" :aria-hidden="k === 2 ? 'true' : undefined">
+              <img :src="withBase(sh.src)" :alt="k === 1 ? sh.alt : ''" loading="lazy" decoding="async" width="600" height="338" />
+              <figcaption>#{{ String(j + 1).padStart(2, '0') }} · {{ sh.alt }}</figcaption>
+            </figure>
+          </template>
+        </div>
       </div>
     </section>
 
@@ -146,7 +209,7 @@ onBeforeUnmount(() => {
         </div>
       </header>
       <dl class="oc-stats">
-        <div v-for="(s, i) in stats" :key="s.label" class="oc-stat oc-reveal" :style="{ '--d': i }">
+        <div v-for="(s, i) in stats" :key="s.label" class="oc-stat oc-reveal" :style="{ '--d': i }" data-spot>
           <dt class="oc-stat__label">{{ s.label }}</dt>
           <dd class="oc-stat__value" data-scramble :data-delay="i * 120">{{ s.value }}</dd>
         </div>
@@ -203,6 +266,23 @@ onBeforeUnmount(() => {
           <span class="oc-link__text">{{ l.text }}</span>
           <span class="oc-link__arrow" aria-hidden="true">↗</span>
         </a>
+      </div>
+    </section>
+
+    <!-- финал: ещё раз IP и вход, чтобы не листать наверх -->
+    <section class="oc-final">
+      <div class="oc-final__glow" aria-hidden="true" />
+      <div class="oc-final__inner oc-reveal">
+        <p class="oc-kicker">Конец передачи</p>
+        <h2 class="oc-final__title">Мир уже ждёт.<br /><span class="oc-brand-text">Выживете?</span></h2>
+        <div class="oc-final__actions">
+          <button :class="['oh__ip', { 'is-copied': copied }]" type="button" :aria-label="`Скопировать адрес ${IP}`" @click="copyIp">
+            <span class="oh__ip-label">IP</span>
+            <span class="oh__ip-addr">{{ IP }}</span>
+            <span class="oh__ip-hint" aria-live="polite">{{ copied ? 'Скопировано' : 'Копировать' }}</span>
+          </button>
+          <a class="oc-btn oc-btn--brand" href="https://discord.orichill.net/" target="_blank" rel="noopener">Пройти анкету <span class="oc-btn__arrow">→</span></a>
+        </div>
       </div>
     </section>
   </div>
