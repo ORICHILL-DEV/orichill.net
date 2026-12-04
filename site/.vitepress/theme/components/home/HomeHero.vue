@@ -7,6 +7,7 @@ import { startField } from '../../lib/field'
 import { scramble } from '../../lib/scramble'
 import { fetchStatus, type ServerStatus } from '../../lib/status'
 import { reducedMotion } from '../../lib/env'
+import { currentSeason, seasonLabel } from '../../lib/season'
 
 const IP = 'mc.orichill.net'
 
@@ -18,6 +19,7 @@ const copied = ref(false)
 const clock = ref('--:--:--')
 const coords = ref({ x: '????', z: '????' })
 const status = ref<ServerStatus>({ state: 'loading' })
+const season = ref<string | null>(null)
 
 const statusText = computed(() => {
   const s = status.value
@@ -34,6 +36,7 @@ async function copyIp() {
 
 const stops: Array<() => void> = []
 onMounted(() => {
+  season.value = seasonLabel(currentSeason())
   if (root.value && field.value) stops.push(startField(field.value, root.value))
 
   // Запуск: рамка, линия сканирования, затем «расшифровка» названия.
@@ -75,7 +78,7 @@ onBeforeUnmount(() => stops.forEach((f) => f()))
       <span class="oh__corner oh__corner--bl" /><span class="oh__corner oh__corner--br" />
       <div class="oh__meta oh__meta--tl">
         <span class="oh__dot" />ORICHILL // протокол выживания
-        <span class="oh__dim">сезон 2026</span>
+        <span class="oh__dim">{{ season ?? 'сезон 2026' }}</span>
       </div>
       <div class="oh__meta oh__meta--tr">МСК <b>{{ clock }}</b></div>
       <div class="oh__meta oh__meta--bl">

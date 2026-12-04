@@ -19,6 +19,7 @@ import './styles/wiki.css'
 import './styles/search.css'
 import './styles/frames.css'
 import './styles/toasts.css'
+import './styles/season.css'
 
 export default {
   extends: DefaultTheme,
